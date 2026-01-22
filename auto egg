@@ -1,0 +1,223 @@
+---------------------------------------------------
+-- 🥚 Auto Open Egg (Tier 17 e Tier 4 de Natal) + Auto Delete Pets Hub
+---------------------------------------------------
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+---------------------------------------------------
+-- PROTEÇÃO
+---------------------------------------------------
+if game.CoreGui:FindFirstChild("AutoEggHub") then
+	game.CoreGui.AutoEggHub:Destroy()
+end
+
+---------------------------------------------------
+-- FUNÇÃO PARA ABRIR OVO AUTOMATICAMENTE (Tier 17 E Tier 4 de Natal)
+---------------------------------------------------
+local function autoOpenEggTier17()
+	-- Abre o ovo Tier 17
+	local argsTier17 = {
+		"Buy",
+		"Eggs",
+		"Tier 17",
+		false
+	}
+	workspace:WaitForChild("__REMOTES"):WaitForChild("Game"):WaitForChild("Shop"):InvokeServer(unpack(argsTier17))
+end
+
+local function autoOpenEggTier4()
+	-- Abre o ovo Tier 4 de Natal
+	local argsTier4 = {
+		"Buy",
+		"Eggs",
+		"Christmas Tier 4",
+		false
+	}
+	workspace:WaitForChild("__REMOTES"):WaitForChild("Game"):WaitForChild("Shop"):InvokeServer(unpack(argsTier4))
+end
+
+---------------------------------------------------
+-- BOTÕES E VISIBILIDADE DO MENU
+---------------------------------------------------
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+ScreenGui.Name = "AutoEggHub"
+ScreenGui.ResetOnSpawn = false
+
+local ToggleButton = Instance.new("TextButton", ScreenGui)
+ToggleButton.Size = UDim2.new(0,160,0,40)
+ToggleButton.Position = UDim2.new(0.05,0,0.05,0)
+ToggleButton.Text = "🥚 Auto Egg Hub"
+ToggleButton.BackgroundColor3 = Color3.fromRGB(70,70,110)
+ToggleButton.TextColor3 = Color3.new(1,1,1)
+ToggleButton.Font = Enum.Font.SourceSansBold
+ToggleButton.TextSize = 18
+ToggleButton.BorderSizePixel = 0
+Instance.new("UICorner", ToggleButton).CornerRadius = UDim.new(0,8)
+
+local Frame = Instance.new("Frame", ScreenGui)
+Frame.Size = UDim2.new(0,280,0,240)
+Frame.Position = UDim2.new(0.05,0,0.15,0)
+Frame.BackgroundColor3 = Color3.fromRGB(25,25,25)
+Frame.Visible = false
+Frame.BorderSizePixel = 0
+Instance.new("UICorner", Frame).CornerRadius = UDim.new(0,10)
+
+local Title = Instance.new("TextLabel", Frame)
+Title.Size = UDim2.new(1,0,0,35)
+Title.BackgroundTransparency = 1
+Title.Text = "🥚 Auto Egg + Auto Delete"
+Title.TextColor3 = Color3.new(1,1,1)
+Title.Font = Enum.Font.SourceSansBold
+Title.TextSize = 18
+
+---------------------------------------------------
+-- BOTÕES
+---------------------------------------------------
+local function createButton(text, y)
+	local btn = Instance.new("TextButton", Frame)
+	btn.Size = UDim2.new(1,-20,0,35)
+	btn.Position = UDim2.new(0,10,0,y)
+	btn.Text = text
+	btn.BackgroundColor3 = Color3.fromRGB(80,80,80)
+	btn.TextColor3 = Color3.new(1,1,1)
+	btn.Font = Enum.Font.SourceSansBold
+	btn.TextSize = 15
+	btn.BorderSizePixel = 0
+	Instance.new("UICorner", btn).CornerRadius = UDim.new(0,8)
+	return btn
+end
+
+local AutoEggBtnTier17 = createButton("Auto Open Tier 17: OFF", 50)
+local AutoEggBtnTier4 = createButton("Auto Open Tier 4: OFF", 95)
+local DeletePetsBtn = createButton("Auto Delete Pets: OFF", 140)
+
+---------------------------------------------------
+-- TOGGLE MENU
+---------------------------------------------------
+ToggleButton.Activated:Connect(function()
+	Frame.Visible = not Frame.Visible
+end)
+
+---------------------------------------------------
+-- AUTO EGG (TIER 17)
+---------------------------------------------------
+local autoEggTier17 = false
+
+AutoEggBtnTier17.Activated:Connect(function()
+	autoEggTier17 = not autoEggTier17
+	AutoEggBtnTier17.Text = "Auto Open Tier 17: " .. (autoEggTier17 and "ON" or "OFF")
+
+	if autoEggTier17 then
+		task.spawn(function()
+			while autoEggTier17 do
+				autoOpenEggTier17() -- Abre o ovo Tier 17 automaticamente
+				task.wait(1) -- Espera 1 segundo
+			end
+		end)
+	end
+end)
+
+---------------------------------------------------
+-- AUTO EGG (TIER 4 DE NATAL)
+---------------------------------------------------
+local autoEggTier4 = false
+
+AutoEggBtnTier4.Activated:Connect(function()
+	autoEggTier4 = not autoEggTier4
+	AutoEggBtnTier4.Text = "Auto Open Tier 4: " .. (autoEggTier4 and "ON" or "OFF")
+
+	if autoEggTier4 then
+		task.spawn(function()
+			while autoEggTier4 do
+				autoOpenEggTier4() -- Abre o ovo Tier 4 de Natal automaticamente
+				task.wait(1) -- Espera 1 segundo
+			end
+		end)
+	end
+end)
+
+---------------------------------------------------
+-- DELETA PETS (USANDO A LISTA DE DELEÇÃO)
+---------------------------------------------------
+local Deleters = {
+	"Dominus Pumpkin", "Dominus Cherry", "Dominus Noob", "Dominus Wavy", 
+	"Dominus Rainbow", "Dominus Damnee", "Dominus HeadStack", "Festive Immortuos", 
+	"Festive Core"  -- Pets a serem apagados
+}
+
+local Directory = require(game:GetService("ReplicatedStorage")["1 | Directory"])
+
+local function CheckDeleters(Info)
+	for _, Deleter in pairs(Deleters) do
+		-- Verifica se o pet corresponde com o nome da lista
+		if string.lower(tostring(Deleter)) == string.lower(Directory.Pets[Info].DisplayName) then
+			return true
+		end
+		if string.lower(tostring(Deleter)) == string.lower(Directory.Pets[Info].ReferenceName) then
+			return true
+		end
+	end
+	return false
+end
+
+local function DeleteOtherUnwantedPets()
+	local Stats = workspace["__REMOTES"]["Core"]["Get Stats"]:InvokeServer()
+
+	for _, Pet in ipairs(Stats.Save.Pets) do
+		if CheckDeleters(Pet.n) == true and Pet.r ~= true then
+			for ID, Info in pairs(Pet) do
+				-- Apaga o pet se o ID for encontrado
+				if ID == "id" then
+					workspace["__REMOTES"]["Game"]["Inventory"]:InvokeServer("Delete", Info)
+				end
+			end
+		end
+	end
+end
+
+-- Deleta pets a cada 0.5 segundos
+task.spawn(function()
+	while true do
+		DeleteOtherUnwantedPets() -- Deleta os pets indesejados
+		task.wait(0.5) -- Espera 0.5 segundos antes de verificar novamente
+	end
+end)
+
+---------------------------------------------------
+-- DRAG (MOVER MENU E BOTÃO)
+---------------------------------------------------
+local function drag(gui, handle)
+	local dragging, startPos, startInput
+
+	handle.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1
+		or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			startInput = input.Position
+			startPos = gui.Position
+		end
+	end)
+
+	handle.InputEnded:Connect(function()
+		dragging = false
+	end)
+
+	handle.InputChanged:Connect(function(input)
+		if dragging and (
+			input.UserInputType == Enum.UserInputType.MouseMovement
+			or input.UserInputType == Enum.UserInputType.Touch
+		) then
+			local delta = input.Position - startInput
+			gui.Position = UDim2.new(
+				startPos.X.Scale,
+				startPos.X.Offset + delta.X,
+				startPos.Y.Scale,
+				startPos.Y.Offset + delta.Y
+			)
+		end
+	end)
+end
+
+drag(Frame, Title)
+drag(ToggleButton, ToggleButton)
